@@ -10,7 +10,6 @@
   const state = {
     activeTab: 'tracker',
     selectedHeroId: 'hoodwink',
-    heroFollowingLiveGsi: true,
     unlockedSet: new Set(),
     autoUnlockFromGsi: true,
     startWithDota: true,
@@ -46,7 +45,7 @@
     // Simulator state
     simOpen: false,
     simTimer: null,
-    simTargetAntiqueId: null,
+    simPick: null,
 
     // VAC-Safe Live Shop Scanner state
     scannerOpen: false,
@@ -88,6 +87,7 @@
   // =========================================================================
   function buildInventoryCounts() {
     const counts = new Map();
+    if (!state.liveGsi.connected || state.liveGsi.heroId !== state.selectedHeroId) return counts;
     for (const slot of (state.liveGsi.inventory || [])) {
       let id = slot.name;
       if (id.startsWith('item_treads_of_ermacor')) id = 'item_treads_of_ermacor';
@@ -337,7 +337,6 @@
     listEl.querySelectorAll('.hero-row').forEach(row => {
       row.addEventListener('click', () => {
         state.selectedHeroId = row.dataset.heroId;
-        state.heroFollowingLiveGsi = (state.liveGsi.heroId === state.selectedHeroId);
         if (bridge) bridge.updateSettings({ lastSelectedHero: state.selectedHeroId });
         renderAll();
       });
@@ -545,10 +544,14 @@
 
     const isLiveHero = state.liveGsi.connected && state.liveGsi.heroId === hero.id;
     document.getElementById('activeHeroLiveTag').classList.toggle('hidden', !isLiveHero);
+    const liveHero = state.liveGsi.connected && DATA.heroes[state.liveGsi.heroId];
+    const backButton = document.getElementById('btnBackToLiveHero');
+    backButton.classList.toggle('hidden', !liveHero || isLiveHero);
+    if (liveHero) backButton.textContent = `↺ Back to my hero (${liveHero.name})`;
 
     // Live inventory strip
     const invBar = document.getElementById('liveInventoryBar');
-    if (state.liveGsi.connected && (state.liveGsi.gold !== null || state.liveGsi.inventory.length > 0)) {
+    if (isLiveHero && (state.liveGsi.gold !== null || state.liveGsi.inventory.length > 0)) {
       invBar.classList.remove('hidden');
       document.getElementById('liveGoldValue').textContent = state.liveGsi.gold ?? 0;
       const slotsHtml = (state.liveGsi.inventory || []).slice(0, 9).map(s => {
@@ -1037,12 +1040,12 @@
       .filter(a => a && !state.unlockedSet.has(a.id) && a.components && a.components.length >= 2);
     const fallback = hero.antiques.map(id => DATA.antiques[id]).filter(a => a && a.components && a.components.length >= 1);
     const target = missingWithComps[0] || fallback[0] || DATA.antiques.item_dc_ballista;
-    state.simTargetAntiqueId = target.id;
     return { hero, target };
   }
 
   async function sendSimStage(stageNum) {
-    const { hero, target } = pickSimTarget();
+    if (stageNum === 1 || !state.simPick) state.simPick = pickSimTarget();
+    const { hero, target } = state.simPick;
     const comps = target.components || [];
     const stageText = document.getElementById('simStageText');
 
@@ -1097,6 +1100,16 @@
   // =========================================================================
   // INITIALIZATION & EVENT LISTENERS
   // =========================================================================
+  function applyLiveGsi(liveGsi) {
+    const previous = state.liveGsi;
+    state.liveGsi = liveGsi;
+    // Repeated inventory updates should preserve the hero being browsed.
+    if (liveGsi.connected && DATA.heroes[liveGsi.heroId] &&
+        (!previous.connected || previous.heroId !== liveGsi.heroId || previous.isSimulated !== liveGsi.isSimulated)) {
+      state.selectedHeroId = liveGsi.heroId;
+    }
+  }
+
   async function init() {
     if (bridge) {
       const initData = await bridge.getInitState();
@@ -1108,16 +1121,13 @@
       state.overlayOpacity = initData.persistedState.overlayOpacity || 0.94;
       state.selectedHeroId = initData.persistedState.lastSelectedHero || 'hoodwink';
       state.gsiStatus = initData.gsiStatus;
-      state.liveGsi = initData.liveGsi;
+      applyLiveGsi(initData.liveGsi);
       state.isOverlayMode = initData.windowState.isOverlayMode;
       state.isAlwaysOnTop = Boolean(initData.windowState.isAlwaysOnTop);
 
       bridge.onGsiUpdate(({ liveGsi, newlyUnlocked, unlockedAntiques }) => {
-        state.liveGsi = liveGsi;
+        applyLiveGsi(liveGsi);
         state.unlockedSet = new Set(unlockedAntiques || []);
-        if (liveGsi.heroId && DATA.heroes[liveGsi.heroId]) {
-          state.selectedHeroId = liveGsi.heroId;
-        }
         if (Array.isArray(newlyUnlocked)) {
           for (const id of newlyUnlocked) {
             if (DATA.antiques[id]) {
@@ -1131,7 +1141,7 @@
       bridge.onProcessUpdate(({ dotaProcessRunning, connected }) => {
         state.liveGsi.dotaProcessRunning = dotaProcessRunning;
         state.liveGsi.connected = connected;
-        renderGlobalHeader();
+        renderAll();
       });
 
       bridge.onModeChanged(({ isOverlayMode, isClickThrough }) => {
@@ -1210,6 +1220,11 @@
         });
         renderHeroRoster();
       });
+    });
+
+    document.getElementById('btnBackToLiveHero').addEventListener('click', () => {
+      state.selectedHeroId = state.liveGsi.heroId;
+      renderAll();
     });
 
     document.getElementById('overlayHeroSelect').addEventListener('change', (e) => {
@@ -1430,6 +1445,7 @@
     document.getElementById('btnSimStop').addEventListener('click', async () => {
       stopAutoSim();
       await bridge?.clearSimulation();
+      state.simPick = null;
       state.simOpen = false;
       simDrawer.classList.add('hidden');
       btnDemoSim.classList.remove('active');
