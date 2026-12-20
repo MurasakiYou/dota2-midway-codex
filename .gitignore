@@ -1,0 +1,5 @@
+node_modules/
+dist/
+*.log
+# Reaver/Radiance are licensed commercial typefaces: not redistributable. Drop your own copies here; the app falls back to system fonts.
+assets/fonts/

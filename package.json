@@ -1,0 +1,17 @@
+{
+  "name": "midway-antique-codex",
+  "productName": "Midway of Madness — Antique Codex",
+  "version": "1.0.0",
+  "description": "Standalone Dark Carnival Act II: Midway of Madness Live Overlay & Antique Unlock Companion",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "node scripts/launch.js",
+    "overlay": "node scripts/launch.js --overlay",
+    "watch": "wscript.exe //B scripts/dota_watcher.vbs"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "electron": "^35.0.0"
+  },
+  "license": "MIT"
+}

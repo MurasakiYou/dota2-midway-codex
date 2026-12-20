@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Midway Shop Highlight Overlay</title>
+  <style>
+    @font-face {
+      font-family: 'Reaver';
+      src: url('../../assets/fonts/reaver-bold.otf') format('opentype');
+      font-weight: 700;
+    }
+    @font-face {
+      font-family: 'Radiance';
+      src: url('../../assets/fonts/radiance-semibold.otf') format('opentype');
+      font-weight: 600;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: transparent;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    #layer {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .shop-hit {
+      position: absolute;
+      border-radius: 6px;
+      border: 2.5px solid #FFD34E;
+      box-shadow:
+        0 0 0 1px rgba(12, 18, 35, 0.9),
+        0 0 18px rgba(255, 211, 78, 0.78),
+        inset 0 0 12px rgba(255, 211, 78, 0.28);
+      animation: carnivalPulse 1.5s ease-in-out infinite;
+    }
+
+    .shop-hit.is-ready {
+      border-color: #D7A8FF;
+      box-shadow:
+        0 0 0 1.5px rgba(255, 211, 78, 0.95),
+        0 0 24px rgba(188, 136, 255, 0.92),
+        inset 0 0 14px rgba(255, 211, 78, 0.35);
+    }
+
+    /* Corner brass ticks */
+    .shop-hit::before,
+    .shop-hit::after {
+      content: '';
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-color: #FFF2C2;
+      border-style: solid;
+    }
+    .shop-hit::before {
+      top: -3px; left: -3px;
+      border-width: 2.5px 0 0 2.5px;
+      border-top-left-radius: 4px;
+    }
+    .shop-hit::after {
+      bottom: -3px; right: -3px;
+      border-width: 0 2.5px 2.5px 0;
+      border-bottom-right-radius: 4px;
+    }
+
+    .hit-tag {
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 6px);
+      transform: translateX(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 4px;
+      white-space: nowrap;
+      background: linear-gradient(180deg, rgba(56, 26, 22, 0.95) 0%, rgba(22, 16, 32, 0.96) 100%);
+      border: 1px solid #EFD4AC;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.88);
+      font-family: 'Reaver', Georgia, serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #FFE4A3;
+      text-shadow: 0 1px 3px #000;
+    }
+
+    .shop-hit.is-ready .hit-tag {
+      background: linear-gradient(180deg, rgba(84, 42, 124, 0.96) 0%, rgba(36, 18, 56, 0.98) 100%);
+      border-color: #FFD34E;
+      color: #FFF0BE;
+    }
+
+    .hit-diamond {
+      color: #FFD34E;
+      font-size: 10px;
+    }
+
+    .hit-sub {
+      font-family: 'Radiance', sans-serif;
+      font-size: 10px;
+      font-weight: 600;
+      color: #EBD4CF;
+      opacity: 0.92;
+    }
+
+    @keyframes carnivalPulse {
+      0%, 100% {
+        box-shadow:
+          0 0 0 1px rgba(12, 18, 35, 0.9),
+          0 0 14px rgba(255, 211, 78, 0.72),
+          inset 0 0 10px rgba(255, 211, 78, 0.22);
+      }
+      50% {
+        box-shadow:
+          0 0 0 1px rgba(12, 18, 35, 0.9),
+          0 0 26px rgba(255, 211, 78, 0.98),
+          inset 0 0 16px rgba(255, 211, 78, 0.38);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="layer"></div>
+  <script>
+    const layer = document.getElementById('layer');
+
+    function escapeHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function renderHits(hits) {
+      if (!Array.isArray(hits) || hits.length === 0) {
+        layer.innerHTML = '';
+        return;
+      }
+
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+
+      layer.innerHTML = hits.map(h => {
+        const padX = Math.max(4, Math.round(h.nw * vw * 0.08));
+        const padY = Math.max(4, Math.round(h.nh * vh * 0.08));
+        const left = Math.round(h.nx * vw) - padX;
+        const top = Math.round(h.ny * vh) - padY;
+        const width = Math.round(h.nw * vw) + padX * 2;
+        const height = Math.round(h.nh * vh) + padY * 2;
+
+        const targets = h.forAntiques || [];
+        const label = targets.length > 1
+          ? `${targets[0]} +${targets.length - 1}`
+          : (targets[0] || h.itemName);
+
+        const readyCls = (h.isReadyAntique || h.isRecipeScroll) ? 'is-ready' : '';
+        const prefix = h.isRecipeScroll ? 'RECIPE:' : (h.isReadyAntique ? 'CRAFT:' : 'BUY FOR:');
+
+        return `
+          <div class="shop-hit ${readyCls}" style="left:${left}px;top:${top}px;width:${width}px;height:${height}px;">
+            <div class="hit-tag">
+              <span class="hit-diamond">✦</span>
+              <span class="hit-sub">${escapeHtml(prefix)}</span>
+              <span>${escapeHtml(label)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    if (window.highlightBridge) {
+      window.highlightBridge.onUpdateHits(renderHits);
+    }
+  </script>
+</body>
+</html>

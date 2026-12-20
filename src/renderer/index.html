@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;" />
+  <title>Midway of Madness — Antique Codex</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="appRoot" class="app-shell mode-companion">
+    <!-- Top Gilded Dash from Valve's dark_carnival_shared.vcss -->
+    <div class="top-gold-dash"></div>
+
+    <!-- Ornamental Corner Filigrees -->
+    <svg class="corner-ornament tl" viewBox="0 0 36 36" aria-hidden="true">
+      <path d="M1 35 V7 L7 1 H35" fill="none" stroke="url(#goldGrad)" stroke-width="1.5"/>
+      <path d="M5 27 V10 L10 5 H27" fill="none" stroke="url(#goldGrad)" stroke-width="0.9" opacity="0.65"/>
+      <polygon points="7,7 11,7 7,11" fill="#EFD4AC"/>
+      <defs>
+        <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FFDFB7"/>
+          <stop offset="50%" stop-color="#DCB25E"/>
+          <stop offset="100%" stop-color="#977628"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    <svg class="corner-ornament tr" viewBox="0 0 36 36" aria-hidden="true">
+      <path d="M35 35 V7 L29 1 H1" fill="none" stroke="url(#goldGrad)" stroke-width="1.5"/>
+      <path d="M31 27 V10 L26 5 H9" fill="none" stroke="url(#goldGrad)" stroke-width="0.9" opacity="0.65"/>
+      <polygon points="29,7 25,7 29,11" fill="#EFD4AC"/>
+    </svg>
+    <svg class="corner-ornament bl" viewBox="0 0 36 36" aria-hidden="true">
+      <path d="M1 1 V29 L7 35 H35" fill="none" stroke="url(#goldGrad)" stroke-width="1.5"/>
+      <polygon points="7,29 11,29 7,25" fill="#DCB25E"/>
+    </svg>
+    <svg class="corner-ornament br" viewBox="0 0 36 36" aria-hidden="true">
+      <path d="M35 1 V29 L29 35 H1" fill="none" stroke="url(#goldGrad)" stroke-width="1.5"/>
+      <polygon points="29,29 25,29 29,25" fill="#DCB25E"/>
+    </svg>
+
+    <!-- Draggable Custom Titlebar -->
+    <header class="titlebar">
+      <div class="titlebar-brand">
+        <div class="brand-crest">
+          <img src="../../assets/items/item_dc_spell_prism.png" alt="Midway Crest" />
+        </div>
+        <div class="brand-titles">
+          <span class="brand-eyebrow">DARK CARNIVAL ACT II · MIDWAY OF MADNESS</span>
+          <h1 class="brand-heading">ANTIQUE CODEX</h1>
+        </div>
+      </div>
+
+      <!-- Live GSI Telemetry Status Pill -->
+      <div class="titlebar-center no-drag">
+        <button id="btnGsiStatus" class="gsi-pill" title="Click to configure Dota 2 Live Game State Integration">
+          <span id="gsiDot" class="gsi-dot"></span>
+          <span id="gsiStatusLabel">GSI Listener Ready</span>
+        </button>
+
+        <button id="btnShopScanner" class="carnival-chip-btn scanner-btn" title="VAC-Safe Screen-Vision Shop Highlighter — highlights needed items directly over the Midway shop">
+          <span id="scannerDot" class="scanner-dot"></span>
+          <span id="scannerBtnLabel">Shop Scanner</span>
+        </button>
+
+        <button id="btnDemoSim" class="carnival-chip-btn sim-btn" title="Run or step through a live match simulation for testing & showcase">
+          <span class="chip-icon">✦</span>
+          <span id="simBtnLabel">Live Demo Sim</span>
+        </button>
+      </div>
+
+      <!-- Window & Overlay Controls -->
+      <div class="titlebar-actions no-drag">
+        <button id="btnPinTop" class="icon-action-btn" title="Pin window Always-on-Top">
+          <span id="pinTopIcon">📌</span>
+          <span id="pinTopLabel" class="btn-short-label">Pin</span>
+        </button>
+
+        <button id="btnToggleOverlay" class="carnival-mode-btn" title="Switch between Compact Window and Full Codex Window">
+          <span id="modeBtnLabel">Compact View</span>
+        </button>
+
+        <button id="btnSettings" class="icon-action-btn" title="GSI Setup, Hotkeys & Backup Settings">⚙</button>
+
+        <div class="win-controls">
+          <button id="btnMin" class="win-btn" title="Minimize">─</button>
+          <button id="btnMax" class="win-btn hidden-in-overlay" title="Maximize">□</button>
+          <button id="btnClose" class="win-btn win-close" title="Close">✕</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Ghost Click-Through Floating Unlock Pill (visible ONLY when Ghost Lock is active) -->
+    <div id="ghostBanner" class="ghost-banner hidden">
+      <div class="ghost-banner-info">
+        <span class="ghost-pulse"></span>
+        <span>GHOST OVERLAY ACTIVE · Clicks pass to Dota 2</span>
+      </div>
+      <button id="btnUnlockGhost" class="ghost-unlock-pill">Unlock (Alt+L)</button>
+    </div>
+
+    <!-- VAC-Safe Live Shop Scanner Control Drawer -->
+    <section id="scannerDrawer" class="scanner-drawer hidden no-drag">
+      <div class="scanner-drawer-row">
+        <div class="scanner-drawer-left">
+          <span class="scanner-badge">VAC-SAFE SCREEN VISION</span>
+          <select id="selectScannerDisplay" class="scanner-select" title="Select the monitor running Dota 2"></select>
+          <select id="selectScannerSens" class="scanner-select sm" title="Icon matching strictness">
+            <option value="0.93">Strict Match</option>
+            <option value="0.90" selected>Balanced Match</option>
+            <option value="0.86">Relaxed Match</option>
+          </select>
+          <span id="scannerStatsText" class="scanner-stats-text">Ready · Highlights needed components over the Midway shop on every refresh</span>
+        </div>
+        <div class="scanner-drawer-actions">
+          <button id="btnScannerStartStop" class="carnival-btn gold sm">◎ Start Shop Highlights</button>
+          <button id="btnScannerTest" class="carnival-btn sm" title="Preview click-through highlight boxes on your chosen monitor for 3.5s">Test Boxes</button>
+        </div>
+      </div>
+      <div id="scannerHitsBar" class="scanner-hits-bar hidden">
+        <span class="scanner-hits-label">✦ IN SHOP NOW:</span>
+        <div id="scannerHitsList" class="scanner-hits-list"></div>
+      </div>
+    </section>
+
+    <!-- Live Simulation / Demo Control Drawer (Collapsible) -->
+    <section id="simDrawer" class="sim-drawer hidden no-drag">
+      <div class="sim-drawer-left">
+        <span class="sim-badge">SHOWCASE SIMULATOR</span>
+        <span id="simStageText" class="sim-stage-text">Simulate live Dota 2 GSI telemetry (Hero pick, gold, held components &amp; auto-unlock)</span>
+      </div>
+      <div class="sim-drawer-actions">
+        <button id="btnSimAutoPlay" class="carnival-btn primary sm">▶ Auto-Play Run</button>
+        <button id="btnSimStepPick" class="carnival-btn sm">1. Pick Hero</button>
+        <button id="btnSimStepPartial" class="carnival-btn sm">2. Hold 1st Item</button>
+        <button id="btnSimStepReady" class="carnival-btn sm">3. Hold All (Recipe Ready!)</button>
+        <button id="btnSimStepCraft" class="carnival-btn gold sm">4. Craft Antique!</button>
+        <button id="btnSimStop" class="carnival-btn subtle sm">Exit Sim</button>
+      </div>
+    </section>
+
+    <!-- Navigation & Global Achievement Progress Bar (Companion Mode) -->
+    <nav class="subnav hidden-in-overlay">
+      <div class="nav-tabs">
+        <button class="nav-tab active" data-tab="tracker">
+          <span class="tab-ornament">◆</span>
+          <span>Active Hero Tracker</span>
+          <span id="tabBadgeRemaining" class="tab-count-pill">0</span>
+        </button>
+        <button class="nav-tab" data-tab="planner">
+          <span class="tab-ornament">◆</span>
+          <span>Optimal Run Planner</span>
+          <span id="tabBadgeRuns" class="tab-count-pill subtle">3 Heroes</span>
+        </button>
+        <button class="nav-tab" data-tab="compendium">
+          <span class="tab-ornament">◆</span>
+          <span>Master Compendium</span>
+          <span id="tabBadgeCompendium" class="tab-count-pill subtle">26</span>
+        </button>
+      </div>
+
+      <!-- Global Achievement Progress Meter -->
+      <div class="global-progress-card">
+        <div class="gp-labels">
+          <span class="gp-title">“BUILD EVERY ANTIQUE” ACHIEVEMENT</span>
+          <span id="gpNumbers" class="gp-numbers">0 / 21 Discovered</span>
+        </div>
+        <div class="gp-bar-track">
+          <div id="gpBarFill" class="gp-bar-fill" style="width: 0%"></div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ===================== MAIN CONTENT STAGE ===================== -->
+    <main class="main-stage">
+
+      <!-- TAB 1: ACTIVE HERO TRACKER (Also powers the Compact In-Game HUD Overlay!) -->
+      <section id="viewTracker" class="tab-view active">
+        <!-- Left Hero Roster Sidebar (Companion Mode) -->
+        <aside class="hero-sidebar hidden-in-overlay">
+          <div class="sidebar-header">
+            <div class="search-box">
+              <span class="search-icon">⌕</span>
+              <input id="inputHeroSearch" type="text" placeholder="Search Midway heroes..." />
+            </div>
+            <div class="attr-filter-row" id="heroAttrFilters">
+              <button class="filter-chip active" data-attr="ALL">ALL</button>
+              <button class="filter-chip attr-str" data-attr="STR">STR</button>
+              <button class="filter-chip attr-agi" data-attr="AGI">AGI</button>
+              <button class="filter-chip attr-int" data-attr="INT">INT</button>
+              <button class="filter-chip attr-uni" data-attr="UNI">UNI</button>
+              <button class="filter-chip" data-atk="Melee" id="btnFilterMelee">Melee</button>
+              <button class="filter-chip" data-atk="Ranged" id="btnFilterRanged">Ranged</button>
+            </div>
+          </div>
+
+          <div id="heroRosterList" class="hero-roster-list"></div>
+        </aside>
+
+        <!-- Right Active Hero Antique Panel -->
+        <div class="tracker-main">
+          <!-- Hero Spotlight Header -->
+          <div class="hero-spotlight">
+            <div class="hero-portrait-frame">
+              <img id="activeHeroPortrait" src="../../assets/heroes/hoodwink.png" alt="Active Hero" />
+              <span id="activeHeroLiveTag" class="hero-live-tag hidden">LIVE IN-GAME</span>
+            </div>
+
+            <div class="hero-spotlight-info">
+              <div class="hero-title-row">
+                <h2 id="activeHeroName" class="gold-title">Hoodwink</h2>
+                <span id="activeHeroAttrBadge" class="attr-pill attr-agi">AGI · Ranged</span>
+
+                <!-- Compact Hero Dropdown for HUD Overlay Mode -->
+                <select id="overlayHeroSelect" class="overlay-hero-select hidden-in-companion" title="Switch Hero"></select>
+              </div>
+
+              <p id="activeHeroSummary" class="hero-summary-line">
+                Can discover <strong id="heroMissingCount">12</strong> un-unlocked Antiques in this hero's pool.
+              </p>
+
+              <!-- Live GSI Inventory & Gold Strip (shown when connected or simulating) -->
+              <div id="liveInventoryBar" class="live-inventory-bar hidden">
+                <div class="live-gold-box">
+                  <span class="gold-coin-dot"></span>
+                  <span id="liveGoldValue">0</span>
+                  <span class="gold-unit">g</span>
+                </div>
+                <div class="live-inv-divider"></div>
+                <span class="live-inv-label">HELD:</span>
+                <div id="liveInvSlots" class="live-inv-slots"></div>
+              </div>
+            </div>
+
+            <!-- Hero Pool Progress Ring / Quick Stats -->
+            <div class="hero-pool-meter">
+              <div class="pool-stat-number">
+                <span id="heroPoolUnlockedNum">0</span><span class="pool-stat-slash">/</span><span id="heroPoolTotalNum">12</span>
+              </div>
+              <div class="pool-stat-caption">HERO POOL UNLOCKED</div>
+              <div id="overlayGlobalProgress" class="overlay-mini-ach hidden-in-companion">
+                Total Achievement: <strong id="overlayAchText">0 / 21</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Filter & Sort Controls Bar -->
+          <div class="tracker-toolbar">
+            <div class="pool-view-pills" id="trackerFilterPills">
+              <button class="pool-pill active" data-filter="missing">
+                <span>Needs Unlock</span>
+                <span id="pillCountMissing" class="pill-num">0</span>
+              </button>
+              <button class="pool-pill" data-filter="unlocked">
+                <span>Already Unlocked</span>
+                <span id="pillCountUnlocked" class="pill-num">0</span>
+              </button>
+              <button class="pool-pill" data-filter="all_pool">
+                <span>Full Hero Pool</span>
+                <span id="pillCountAllPool" class="pill-num">0</span>
+              </button>
+              <button class="pool-pill danger-pill hidden-in-overlay" data-filter="excluded">
+                <span>Never Rolls on Hero</span>
+                <span id="pillCountExcluded" class="pill-num">0</span>
+              </button>
+            </div>
+
+            <div class="toolbar-right hidden-in-overlay">
+              <label class="toggle-check" title="Include Bonus Trident (not required for the 21-Antique achievement)">
+                <input id="chkShowBonus" type="checkbox" checked />
+                <span>Show Bonus (Trident)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Crafting Rule Tip Banner (Overlay-friendly concise reminder) -->
+          <div id="craftingHintBar" class="crafting-hint-bar">
+            <span class="hint-diamond">❖</span>
+            <span><strong>Shop Roll Rule:</strong> Hold prerequisite components in your inventory/backpack first — recipe scrolls unlock in the bottom shop slot once components are held.</span>
+          </div>
+
+          <!-- Antique Cards Grid / List -->
+          <div id="trackerCardsContainer" class="antique-cards-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: OPTIMAL RUN PLANNER (Dynamic Minimum Set-Cover Solver) -->
+      <section id="viewPlanner" class="tab-view">
+        <div class="planner-container">
+          <div class="planner-hero-banner">
+            <div>
+              <span class="section-eyebrow">STRANGE EXCHANGE · MINIMUM RUN SOLVER</span>
+              <h2 class="gold-title lg">Optimal Hero Lineup for Your Remaining Antiques</h2>
+              <p id="plannerSubtitle" class="section-desc">
+                Calculated dynamically from the exact per-hero item pools in Dota 2's client data.
+              </p>
+            </div>
+            <div class="planner-summary-stat">
+              <div id="plannerMinHeroesNum" class="big-brass-num">3</div>
+              <div class="pool-stat-caption">MINIMUM HEROES NEEDED</div>
+            </div>
+          </div>
+
+          <div id="plannerRecommendations" class="planner-recommendations"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: MASTER COMPENDIUM (All 22 Antiques + Bulk Unlock Management) -->
+      <section id="viewCompendium" class="tab-view">
+        <div class="compendium-header">
+          <div class="compendium-filters">
+            <div class="search-box wide">
+              <span class="search-icon">⌕</span>
+              <input id="inputCompendiumSearch" type="text" placeholder="Search Antiques, components (e.g. Mystic Staff, Sange), or heroes..." />
+            </div>
+            <div class="pool-view-pills" id="compendiumFilterPills">
+              <button id="btnCompFilterAll" class="pool-pill active" data-cfilter="all">All (26)</button>
+              <button class="pool-pill" data-cfilter="ach_missing">Missing Achievement</button>
+              <button class="pool-pill" data-cfilter="unlocked">Unlocked</button>
+            </div>
+          </div>
+
+          <div class="compendium-actions">
+            <button id="btnExportProgress" class="carnival-btn sm">Export Backup</button>
+            <button id="btnImportProgress" class="carnival-btn sm">Import</button>
+            <button id="btnResetProgress" class="carnival-btn danger sm">Reset All</button>
+          </div>
+        </div>
+
+        <div id="compendiumGrid" class="compendium-grid"></div>
+      </section>
+    </main>
+
+    <!-- ===================== SETTINGS & GSI MODAL ===================== -->
+    <div id="settingsModal" class="modal-backdrop hidden no-drag">
+      <div class="modal-panel">
+        <div class="top-gold-dash"></div>
+        <div class="modal-header">
+          <div>
+            <span class="section-eyebrow">STAGEHAND CONFIGURATION</span>
+            <h3 class="gold-title">Dota 2 Live Integration &amp; Overlay Controls</h3>
+          </div>
+          <button id="btnCloseModal" class="win-btn">✕</button>
+        </div>
+
+        <div class="modal-body">
+          <div class="settings-card">
+            <div class="settings-card-head">
+              <div>
+                <h4>Official Dota 2 Game State Integration (GSI)</h4>
+                <p>Allows Dota 2 to stream your picked hero, current gold, and held inventory components to <code>127.0.0.1:43821</code> in real time (100% passive, official Valve feature — never reads memory or modifies game files).</p>
+              </div>
+              <span id="modalGsiBadge" class="status-tag">Checking...</span>
+            </div>
+
+            <div class="gsi-path-box">
+              <span class="path-label">DETECTED DOTA 2 PATH:</span>
+              <code id="modalDotaPath">Detecting...</code>
+            </div>
+
+            <div class="settings-btn-row">
+              <button id="btnInstallGsi" class="carnival-btn gold">✦ Install 1-Click GSI Config</button>
+              <button id="btnShowGsiFolder" class="carnival-btn">Show Config in Explorer</button>
+              <button id="btnRemoveGsi" class="carnival-btn subtle">Remove GSI Config</button>
+            </div>
+            <p id="gsiActionFeedback" class="settings-note">Note: If Dota 2 is already open when installing GSI for the first time, restart Dota 2 once so it loads the new <code>.cfg</code> file.</p>
+          </div>
+
+          <div class="settings-grid-two">
+            <div class="settings-card">
+              <h4>Standalone Window Modes</h4>
+              <p>Runs as its own independent Windows desktop application (no global keyboard hooks or game memory access).</p>
+              <p>Use <strong>Compact View</strong> for a slim side-by-side window, or <strong>📌 Pin</strong> in the top bar if you want it kept above other windows.</p>
+            </div>
+
+            <div class="settings-card">
+              <h4>Automation &amp; Dota 2 Lifecycle</h4>
+              <label class="toggle-check block-check">
+                <input id="chkStartWithDota" type="checkbox" checked />
+                <span><strong>Start with Dota 2 (Auto-Launch):</strong> Uses a lightweight invisible background watcher (no Electron/UI at PC boot) to open the Codex only when <code>dota2.exe</code> starts.</span>
+              </label>
+              <label class="toggle-check block-check" style="margin-top: 8px;">
+                <input id="chkCloseWithDota" type="checkbox" checked />
+                <span><strong>Close with Dota 2:</strong> Completely quits the Codex and shop highlights when Dota 2 exits.</span>
+              </label>
+              <label class="toggle-check block-check" style="margin-top: 8px;">
+                <input id="chkAutoUnlockGsi" type="checkbox" checked />
+                <span><strong>Auto-Mark Unlocked on Craft:</strong> Automatically mark an Antique as discovered when GSI detects it in your inventory.</span>
+              </label>
+              <p id="dotaLifecycleStatus" class="settings-note" style="margin-top: 8px;">Windows auto-start watcher status: Checking...</p>
+              <div class="reroll-reminder">
+                <strong>Midway Candy Shop Reminder:</strong> Winning a run grants <strong>0.5 Candy Shop Rerolls</strong> (2 wins = 1 full reroll) + Seeing Stones.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sub-Component Recipe Popover / Detail Modal -->
+    <div id="toastContainer" class="toast-container"></div>
+    <input id="hiddenFileInput" type="file" accept=".json" class="hidden" />
+  </div>
+
+  <script src="../data/codexData.js"></script>
+  <script src="shopScanner.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
