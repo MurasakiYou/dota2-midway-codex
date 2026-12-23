@@ -53,9 +53,15 @@ Enabled by default (configurable in `⚙` Settings → **Automation & Dota 2 Lif
 2. This writes Valve's official `gamestate_integration_midway_codex.cfg` into your local `game/dota/cfg/gamestate_integration/` directory (100% passive HTTP telemetry to `127.0.0.1:43821` — never reads process memory or modifies game files).
 3. Start (or restart once) Dota 2 in **Borderless Window** mode:
    - **Auto-detects your picked hero** (including `_dc` Midway of Madness hero variants).
-   - **Filters strictly to un-unlocked Antiques** in your picked hero's pool (and warns which Antiques will *never* roll on that hero).
+   - Shows which Antiques you still need for the selected hero and which ones can never roll for that hero.
    - **Highlights held components live** from your inventory & backpack, elevating any Antique whose prerequisite components you hold to the top with a **`✦ COMPONENTS HELD — RECIPE CAN NOW ROLL IN SHOP!`** alert.
    - **Auto-marks Antiques as Unlocked** the moment you craft them in-game.
+
+### Browse another hero’s Antique pool
+
+Use the hero picker to inspect another hero during a match. The tracker stays on your selection as your gold and inventory change. Only your own hero’s pool shows held components and recipe alerts based on your live inventory.
+
+Click **↺ Back to my hero** beside the picker to return. The tracker also switches back automatically when you pick a different hero in Dota 2 or the live connection resumes.
 
 ---
 
